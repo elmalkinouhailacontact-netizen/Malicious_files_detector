@@ -42,31 +42,24 @@ def hash_file(chemain):
 
 
 def check_hash(api_key):
-    url = f"https://www.virustotal.com/api/v3/files/{hash_file("data/exercices_ch1-2.pdf")}"
+    url = "https://mb-api.abuse.ch/api/v1/"
 
-    headers = {"x-apikey": api_key}
-    response = requests.get(url, headers=headers)
+    headers = {"Auth-key": api_key.strip()}
+    data = {
+        "query": "get_info",
+        "hash": "5bcc0f223ddd0e0858fe38c862fe82c5425d61b99881a8b8d5bf1d80be728fbe"
+    }
+    response = requests.post(url, headers=headers, data=data)
+    result = response.json()
 
-    if response.status_code == 200:
-        vt_data = response.json()
-        report = vt_data['data']['attributes']['last_analysis_stats']
-
-        #Classifier le rapport
-        malicious = report['malicious']
-        suspicious = report['suspicious']
-        if malicious >= 5:
-            print("absolute malicious")
-        elif malicious >= 1 or   suspicious >= 1:
-            print('needs further reveiw')
-        else:
-            print("Clean")
-
-
-    elif response.status_code == 404:
-        print("This hash was never seen")   
-
+    try:
+        if requests.status_codes != 200:
+            print(f"Http status code: {requests.status_codes}")
+    except requests.RequestException as e:
+        print("Request failed") 
+        return None
 # test check hash
-# check_hash("3ccb40f0ecb8ea129aa97b89c33cd690294baaf87dae2b13021184a76b6eca0c")
+check_hash("fe5e2a094c3205124876a2f62b0eb6adc25ddda2566ec0ac")
 
 
 #Double extension check
